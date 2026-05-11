@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Property Presenter</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--P:#1a1a2e;--A:#c9a84c}
+body{font-family:'Jost',system-ui,sans-serif;background:#faf8f3;color:#1a1a1a;min-height:100vh}
+header{background:var(--P);color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--A);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500}
+.settings-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+
+/* MAIN */
+.container{max-width:680px;margin:0 auto;padding:44px 18px}
+.hero-text{text-align:center;margin-bottom:40px}
+.badge{display:inline-block;background:#fff;border:1px solid #e8e4dc;border-radius:100px;padding:4px 14px;font-size:10px;color:#aaa;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+h1{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--P);line-height:1.1;margin-bottom:12px}
+h1 em{font-style:italic;color:var(--A)}
+.subtitle{font-size:15px;color:#6b6b6b;font-weight:300;line-height:1.75;max-width:400px;margin:0 auto}
+
+/* URL BOX */
+.url-box{background:#fff;border-radius:14px;border:1px solid #e8e4dc;padding:24px;box-shadow:0 4px 24px rgba(0,0,0,.05);margin-bottom:22px}
+.url-box label{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--P);display:block;margin-bottom:14px}
+.url-row{display:flex;gap:9px}
+.url-input{flex:1;padding:11px 13px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit;outline:none;background:#fff}
+.url-input:focus{border-color:var(--P)}
+.fetch-btn{background:var(--P);color:#fff;border:none;border-radius:8px;padding:11px 20px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap;display:flex;align-items:center;gap:8px;min-width:130px;justify-content:center}
+.fetch-btn:disabled{background:#bbb;cursor:not-allowed}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top:2px solid #fff;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:11px 14px;margin-top:11px;color:#dc2626;font-size:13px;display:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tag{background:#f0ede6;border-radius:100px;padding:3px 10px;font-size:10px;color:#aaa}
+
+/* SETTINGS PANEL */
+.settings-panel{background:#fff;border:1px solid #e8e4dc;border-radius:14px;padding:22px;margin-bottom:22px;display:none}
+.settings-panel h2{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--P);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #e8e4dc}
+.field{margin-bottom:13px}
+.field label{font-size:11px;font-weight:600;color:#555;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.field input{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:8px;font-size:14px;font-family:inherit;outline:none}
+.color-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.color-row{display:flex;gap:7px;align-items:center}
+.color-row input[type=color]{width:38px;height:38px;border:none;border-radius:7px;cursor:pointer;padding:2px}
+.color-row input[type=text]{flex:1;padding:9px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;outline:none}
+.logo-row{display:flex;gap:12px;align-items:center}
+.logo-preview{width:56px;height:56px;border:2px dashed #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;background:#f8f6f2}
+.logo-preview img{width:100%;height:100%;object-fit:contain}
+.upload-btn{padding:9px 14px;border:1.5px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;background:#f8f6f2;color:#555}
+.save-btn{width:100%;padding:11px;background:var(--P);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit}
+
+/* HOW IT WORKS */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.how-card{background:#fff;border-radius:11px;border:1px solid #e8e4dc;padding:16px 13px;text-align:center}
+.how-icon{font-size:22px;margin-bottom:7px}
+.how-title{font-size:12px;font-weight:600;color:var(--P);margin-bottom:4px}
+.how-desc{font-size:11px;color:#bbb;line-height:1.5}
+
+/* EDIT PANEL */
+.edit-panel{display:none;background:#fff;border:1px solid #e8e4dc;border-radius:14px;padding:22px;margin-bottom:22px}
+.edit-panel h2{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--P);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #e8e4dc}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.edit-field label{font-size:10px;font-weight:600;color:#888;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+.edit-field input,.edit-field textarea{width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;outline:none;resize:vertical}
+.edit-field.full{grid-column:1/-1}
+.highlights-list{margin-bottom:10px}
+.hl-row{display:flex;gap:7px;margin-bottom:7px;align-items:center}
+.hl-row input{flex:1;padding:8px 11px;border:1.5px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit;outline:none}
+.hl-row button{background:none;border:none;color:#ddd;cursor:pointer;font-size:18px;line-height:1}
+.add-hl{font-size:12px;color:var(--A);background:transparent;border:1px dashed var(--A);border-radius:6px;padding:5px 12px;cursor:pointer;font-family:inherit}
+.images-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.img-thumb{height:80px;border-radius:8px;overflow:hidden;border:1px solid #e8e4dc;position:relative;background:#f0ede6}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-thumb .rm{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:pointer;line-height:1}
+.section-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.preview-btn{width:100%;padding:13px;background:var(--A);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* PROGRESS */
+.progress-wrap{display:none;margin-bottom:14px}
+.progress-label{font-size:13px;color:#555;margin-bottom:7px;text-align:center}
+.progress-bar-wrap{height:5px;background:#e8e4dc;border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;background:var(--A);border-radius:3px;transition:width .4s;width:0%}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏠</div>
+    <span class="logo-name" id="header-name">Property Presenter</span>
+  </div>
+  <button class="settings-btn" onclick="toggleSettings()">⚙ Settings</button>
+</header>
+
+<div class="container">
+
+  <!-- SETTINGS -->
+  <div class="settings-panel" id="settings-panel">
+    <h2>Your Brand Settings</h2>
+    <div class="field">
+      <label>Logo</label>
+      <div class="logo-row">
+        <div class="logo-preview" id="logo-preview"><span>🏠</span></div>
+        <div>
+          <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="handleLogo(this)"/>
+          <button class="upload-btn" onclick="document.getElementById('logo-file').click()">Upload logo (PNG)</button>
+          <div style="font-size:11px;color:#bbb;margin-top:4px">PNG or SVG recommended</div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>Agency name</label><input type="text" id="s-agency" placeholder="Costa Home Realty"/></div>
+    <div class="field"><label>Your name</label><input type="text" id="s-agent" placeholder="Maria Garcia"/></div>
+    <div class="field"><label>Phone</label><input type="text" id="s-phone" placeholder="+34 600 000 000"/></div>
+    <div class="field"><label>Email</label><input type="text" id="s-email" placeholder="maria@agency.com"/></div>
+    <div class="field"><label>Website</label><input type="text" id="s-web" placeholder="agency.com"/></div>
+    <div class="field color-grid">
+      <div>
+        <label>Primary color</label>
+        <div class="color-row">
+          <input type="color" id="s-primary" value="#1a1a2e" oninput="syncColor('primary')"/>
+          <input type="text" id="s-primary-hex" value="#1a1a2e" oninput="syncHex('primary')"/>
+        </div>
+      </div>
+      <div>
+        <label>Accent color</label>
+        <div class="color-row">
+          <input type="color" id="s-accent" value="#c9a84c" oninput="syncColor('accent')"/>
+          <input type="text" id="s-accent-hex" value="#c9a84c" oninput="syncHex('accent')"/>
+        </div>
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveSettings()">Save settings</button>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero-text">
+    <div class="badge">AI-powered property tool</div>
+    <h1>Create branded<br/><em>property presentations</em></h1>
+    <p class="subtitle">Paste any listing URL. We fetch the details and images. You edit and send to your client.</p>
+  </div>
+
+  <!-- URL INPUT -->
+  <div class="url-box">
+    <label>Property listing URL</label>
+    <div class="url-row">
+      <input class="url-input" id="url-input" type="url" placeholder="https://www.hemnet.se/bostad/..." onkeydown="if(event.key==='Enter')fetchListing()"/>
+      <button class="fetch-btn" id="fetch-btn" onclick="fetchListing()">Fetch →</button>
+    </div>
+    <div class="error-box" id="error-box"></div>
+    <div class="tags">
+      <span class="tag">✓ hemnet.se</span>
+      <span class="tag">✓ comaskeys.com</span>
+      <span class="tag">✓ rightmove.co.uk</span>
+      <span class="tag">✓ idealista.com</span>
+      <span class="tag">✓ booli.se</span>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-wrap">
+    <div class="progress-label" id="progress-label">Fetching listing...</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </div>
+
+  <!-- EDIT PANEL -->
+  <div class="edit-panel" id="edit-panel">
+    <h2>Edit Listing</h2>
+    <div class="edit-grid">
+      <div class="edit-field full"><label>Title</label><input type="text" id="e-title"/></div>
+      <div class="edit-field full"><label>Address</label><input type="text" id="e-address"/></div>
+      <div class="edit-field"><label>Price</label><input type="text" id="e-price"/></div>
+      <div class="edit-field"><label>Bedrooms</label><input type="text" id="e-rooms"/></div>
+      <div class="edit-field"><label>Bathrooms</label><input type="text" id="e-bathrooms"/></div>
+      <div class="edit-field"><label>Size</label><input type="text" id="e-sqm"/></div>
+      <div class="edit-field full"><label>Description</label><textarea id="e-desc" rows="4"></textarea></div>
+    </div>
+
+    <div class="section-title">Highlights</div>
+    <div class="highlights-list" id="highlights-list"></div>
+    <button class="add-hl" onclick="addHighlight('')">+ Add highlight</button>
+
+    <div class="section-title" style="margin-top:16px">Images (<span id="img-count">0</span> loaded)</div>
+    <div class="images-grid" id="images-grid"></div>
+
+    <button class="preview-btn" onclick="generateAndDownload()">Create Presentation →</button>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="how" id="how-section">
+    <div class="how-card"><div class="how-icon">🔍</div><div class="how-title">Paste URL</div><div class="how-desc">Any property listing site worldwide</div></div>
+    <div class="how-card"><div class="how-icon">✍️</div><div class="how-title">Edit freely</div><div class="how-desc">Adjust text, facts and images</div></div>
+    <div class="how-card"><div class="how-icon">📩</div><div class="how-title">Send to client</div><div class="how-desc">Download as HTML or print as PDF</div></div>
+  </div>
+
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let brand = JSON.parse(localStorage.getItem('brand') || '{"primary":"#1a1a2e","accent":"#c9a84c"}');
+let currentImages = [];
+let currentHighlights = [];
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  applyBrandToUI();
+  if (brand.agency) document.getElementById('s-agency').value = brand.agency;
+  if (brand.agent)  document.getElementById('s-agent').value  = brand.agent;
+  if (brand.phone)  document.getElementById('s-phone').value  = brand.phone;
+  if (brand.email)  document.getElementById('s-email').value  = brand.email;
+  if (brand.website)document.getElementById('s-web').value    = brand.website;
+  if (brand.primary){ document.getElementById('s-primary').value = brand.primary; document.getElementById('s-primary-hex').value = brand.primary; }
+  if (brand.accent) { document.getElementById('s-accent').value  = brand.accent;  document.getElementById('s-accent-hex').value  = brand.accent; }
+  if (brand.logo)   { document.getElementById('logo-preview').innerHTML = `<img src="${brand.logo}"/>`; }
+  if (brand.agency) document.getElementById('header-name').textContent = brand.agency;
+};
+
+function applyBrandToUI() {
+  document.documentElement.style.setProperty('--P', brand.primary || '#1a1a2e');
+  document.documentElement.style.setProperty('--A', brand.accent  || '#c9a84c');
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+function toggleSettings() {
+  const p = document.getElementById('settings-panel');
+  p.style.display = p.style.display === 'block' ? 'none' : 'block';
+}
+
+function syncColor(key) {
+  document.getElementById(`s-${key}-hex`).value = document.getElementById(`s-${key}`).value;
+}
+function syncHex(key) {
+  document.getElementById(`s-${key}`).value = document.getElementById(`s-${key}-hex`).value;
+}
+
+function handleLogo(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById('logo-preview').innerHTML = `<img src="${e.target.result}"/>`;
+    brand.logo = e.target.result;
+    localStorage.setItem('brand', JSON.stringify(brand));
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveSettings() {
+  brand = {
+    ...brand,
+    agency:  document.getElementById('s-agency').value,
+    agent:   document.getElementById('s-agent').value,
+    phone:   document.getElementById('s-phone').value,
+    email:   document.getElementById('s-email').value,
+    website: document.getElementById('s-web').value,
+    primary: document.getElementById('s-primary').value,
+    accent:  document.getElementById('s-accent').value,
+  };
+  localStorage.setItem('brand', JSON.stringify(brand));
+  applyBrandToUI();
+  document.getElementById('header-name').textContent = brand.agency || 'Property Presenter';
+  toggleSettings();
+}
+
+// ── Fetch listing ──────────────────────────────────────────────────────────────
+async function fetchListing() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url) return;
+
+  const btn = document.getElementById('fetch-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Fetching...';
+  showError('');
+  setProgress(10, 'Connecting to listing...');
+
+  try {
+    setProgress(25, 'Downloading page...');
+    const res = await fetch('/api/scrape', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+
+    setProgress(60, 'Downloading images...');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to fetch listing');
+
+    setProgress(90, 'Building editor...');
+    populateEditor(data);
+    setProgress(100, 'Done!');
+    setTimeout(() => { document.getElementById('progress-wrap').style.display = 'none'; }, 800);
+
+  } catch(e) {
+    showError('Error: ' + e.message);
+    document.getElementById('progress-wrap').style.display = 'none';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Fetch →';
+}
+
+function setProgress(pct, label) {
+  document.getElementById('progress-wrap').style.display = 'block';
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = label;
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+// ── Populate editor ────────────────────────────────────────────────────────────
+function populateEditor(data) {
+  document.getElementById('e-title').value     = data.title || '';
+  document.getElementById('e-address').value   = data.address || '';
+  document.getElementById('e-price').value     = data.price || '';
+  document.getElementById('e-rooms').value     = data.rooms || '';
+  document.getElementById('e-bathrooms').value = data.bathrooms || '';
+  document.getElementById('e-sqm').value       = data.sqm || '';
+  document.getElementById('e-desc').value      = data.description || '';
+
+  // Highlights
+  currentHighlights = data.highlights || [];
+  renderHighlights();
+
+  // Images
+  currentImages = data.images || [];
+  renderImages();
+
+  document.getElementById('edit-panel').style.display = 'block';
+  document.getElementById('how-section').style.display = 'none';
+  document.getElementById('edit-panel').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderHighlights() {
+  const list = document.getElementById('highlights-list');
+  list.innerHTML = '';
+  currentHighlights.forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'hl-row';
+    row.innerHTML = `
+      <div style="width:18px;height:18px;border-radius:50%;background:var(--A);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700">${i+1}</div>
+      <input value="${h.replace(/"/g,'&quot;')}" onchange="currentHighlights[${i}]=this.value"/>
+      <button onclick="removeHighlight(${i})">×</button>`;
+    list.appendChild(row);
+  });
+}
+
+function addHighlight(val) {
+  currentHighlights.push(val);
+  renderHighlights();
+}
+
+function removeHighlight(i) {
+  currentHighlights.splice(i, 1);
+  renderHighlights();
+}
+
+function renderImages() {
+  const grid = document.getElementById('images-grid');
+  const count = document.getElementById('img-count');
+  grid.innerHTML = '';
+  count.textContent = currentImages.length;
+  currentImages.forEach((src, i) => {
+    const div = document.createElement('div');
+    div.className = 'img-thumb';
+    div.innerHTML = `<img src="${src}"/><button class="rm" onclick="removeImage(${i})">×</button>`;
+    grid.appendChild(div);
+  });
+}
+
+function removeImage(i) {
+  currentImages.splice(i, 1);
+  renderImages();
+}
+
+// ── Generate HTML ──────────────────────────────────────────────────────────────
+function generateAndDownload() {
+  const L = {
+    title:       document.getElementById('e-title').value,
+    address:     document.getElementById('e-address').value,
+    price:       document.getElementById('e-price').value,
+    rooms:       document.getElementById('e-rooms').value,
+    bathrooms:   document.getElementById('e-bathrooms').value,
+    sqm:         document.getElementById('e-sqm').value,
+    description: document.getElementById('e-desc').value,
+    highlights:  currentHighlights,
+  };
+
+  const html = buildHTML(L, currentImages, brand);
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (L.address || L.title || 'property').replace(/[^a-z0-9]/gi, '-').toLowerCase().slice(0, 50) + '.html';
+  a.click();
+}
+
+function buildHTML(L, images, b) {
+  const P  = b.primary  || '#1a1a2e';
+  const A  = b.accent   || '#c9a84c';
+  const agency  = b.agency  || 'Your Agency';
+  const agent   = b.agent   || '';
+  const phone   = b.phone   || '';
+  const email   = b.email   || '';
+  const website = b.website || '';
+  const logo    = b.logo    || '';
+  const ini = (agent||agency||'A').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const CAPTIONS = ['Living Room','Kitchen','Bedroom','Bathroom','Interior','Garden','View','Terrace'];
+
+  const slides = images.length > 0
+    ? images.map((src, i) => `<div class="sl${i===0?' on':''}"><img src="${src}" alt="${CAPTIONS[i]||'Image'}"/><div class="cp">${CAPTIONS[i]||'Image'}</div></div>`).join('')
+    : `<div class="sl on"><div class="ph"><span>🏠</span><p>Property</p></div></div>`;
+
+  const dots = images.map((_,i) => `<button class="dot${i===0?' on':''}" onclick="gT(${i})"></button>`).join('');
+  const hls  = L.highlights.map(h => `<li>${h}</li>`).join('');
+  const facts = [
+    L.rooms     && {label:'Bedrooms',  value:L.rooms},
+    L.bathrooms && {label:'Bathrooms', value:L.bathrooms},
+    L.sqm       && {label:'Size',      value:L.sqm},
+  ].filter(Boolean).map(f => `<div class="fr"><span class="fl">${f.label}</span><span class="fv">${f.value}</span></div>`).join('');
+
+  return `<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>${L.title||'Property'} – ${agency}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--P:${P};--A:${A};--cr:#faf8f3;--mu:#6b6b6b;--bd:#e0dbd0}
+body{font-family:'Jost',sans-serif;background:var(--cr);color:#1a1a1a;font-weight:300}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 36px;background:rgba(250,248,243,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.nb{display:flex;align-items:center;gap:11px}.nb img{height:30px;object-fit:contain}
+.nn{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--P)}
+.nc{font-size:12px;color:var(--mu);text-align:right;line-height:1.7}.nc a{color:var(--A);text-decoration:none}
+.hero{padding-top:64px;height:100vh;display:flex;flex-direction:column}
+.ss{flex:1;position:relative;overflow:hidden;background:#1a1a2e}
+.sl{position:absolute;inset:0;opacity:0;transition:opacity .8s}.sl.on{opacity:1}
+.sl img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ph span{font-size:64px}.ph p{font-size:14px;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+.cp{position:absolute;bottom:20px;left:28px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:5px 15px;border-radius:100px;letter-spacing:.07em;text-transform:uppercase;z-index:2}
+.sd{position:absolute;bottom:20px;right:28px;display:flex;gap:7px;z-index:2}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);border:none;cursor:pointer;transition:background .25s}.dot.on{background:#fff}
+.sa{position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none;z-index:2}
+.ar{pointer-events:all;background:rgba(255,255,255,.88);border:none;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.hb{background:var(--P);color:#fff;padding:22px 36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.ha{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300}
+.hm{font-size:10px;color:rgba(255,255,255,.42);text-transform:uppercase;letter-spacing:.12em;margin-bottom:5px}
+.hp{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--A);font-weight:500}
+main{max-width:1060px;margin:0 auto;padding:68px 36px}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:52px;align-items:start}
+h2{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;color:var(--P);margin-bottom:20px;line-height:1.1}
+.desc{font-size:15px;line-height:1.95;color:#3a3a3a;margin-bottom:32px}
+ul.hl{list-style:none;margin-bottom:32px}
+ul.hl li{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px;display:flex;gap:10px;color:#3a3a3a}
+ul.hl li::before{content:"--";color:var(--A);flex-shrink:0}
+.fc{background:#fff;border:1px solid var(--bd);border-radius:4px;padding:26px;position:sticky;top:84px}
+.fc h3{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--P);margin-bottom:18px;padding-bottom:13px;border-bottom:1px solid var(--bd)}
+.fr{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0ede6;gap:10px}.fr:last-child{border:none}
+.fl{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em}.fv{font-size:13px;font-weight:500;text-align:right}
+.ctab{margin-top:24px;padding-top:20px;border-top:1px solid var(--bd)}
+.cpr{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--A);font-weight:500;margin-bottom:18px}
+a.cb{display:block;background:var(--P);color:#fff;text-align:center;padding:13px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;border-radius:2px;text-decoration:none;margin-bottom:9px}
+a.cb.ol{background:transparent;border:1.5px solid var(--P);color:var(--P)}
+.agt{background:var(--P);color:#fff;padding:56px 36px}
+.agi{max-width:1060px;margin:0 auto;display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.av{width:66px;height:66px;border-radius:50%;border:2px solid var(--A);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--A);flex-shrink:0}
+.an{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:300;margin-bottom:3px}
+.as{font-size:12px;color:rgba(255,255,255,.42)}
+.ac{margin-left:auto}.ac a{display:block;color:#fff;text-decoration:none;font-size:13px;margin-bottom:7px}
+footer{background:#111;color:rgba(255,255,255,.25);text-align:center;padding:22px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:700px){nav,.hb,main,.agt{padding-left:16px;padding-right:16px}.cols{grid-template-columns:1fr;gap:32px}.fc{position:static}.ac{margin-left:0}}
+@media print{nav{position:static}.ss{height:55vh}.ar,.sd{display:none}.fc{position:static}}
+</style></head><body>
+<nav>
+  <div class="nb">${logo?`<img src="${logo}" alt="${agency}"/>`:''}
+    <span class="nn">${agency}</span></div>
+  <div class="nc">${agent?`<strong>${agent}</strong><br/>`:''}${phone?`<a href="tel:${phone}">${phone}</a>`:''}${email?` &middot; <a href="mailto:${email}">${email}</a>`:''}</div>
+</nav>
+<div class="hero"><div class="ss">${slides}
+  <div class="sa"><button class="ar" onclick="gT(c-1)">&#8249;</button><button class="ar" onclick="gT(c+1)">&#8250;</button></div>
+  <div class="sd">${dots}</div></div>
+  <div class="hb">
+    <div><div class="hm">${document.getElementById('url-input').value.replace('https://','').split('/')[0]||''}</div>
+    <div class="ha">${L.address||L.title||''}</div></div>
+    <div style="text-align:right"><div class="hm">Price</div><div class="hp">${L.price||'–'}</div></div>
+  </div></div>
+<main><div class="cols"><div>
+  <h2>${L.title||''}</h2>
+  <p class="desc">${L.description||''}</p>
+  ${hls?`<h2 style="font-size:21px;margin-bottom:14px">Highlights</h2><ul class="hl">${hls}</ul>`:''}
+</div><div><div class="fc"><h3>Property Details</h3>
+  ${facts||''}
+  <div class="ctab"><div class="cpr">${L.price||'–'}</div>
+  ${email?`<a class="cb" href="mailto:${email}?subject=Property Enquiry">Contact agent</a>`:''}
+  ${phone?`<a class="cb ol" href="tel:${phone}">${phone}</a>`:''}
+  </div></div></div></div></main>
+<div class="agt"><div class="agi">
+  <div class="av">${ini}</div>
+  <div><div class="an">${agent||agency}</div><div class="as">${agency}${website?' · '+website:''}</div></div>
+  <div class="ac">
+    ${phone?`<a href="tel:${phone}">&#128222; ${phone}</a>`:''}
+    ${email?`<a href="mailto:${email}">&#9993; ${email}</a>`:''}
+    ${website?`<a href="https://${website}" target="_blank">&#127760; ${website}</a>`:''}
+  </div></div></div>
+<footer>${agency} &middot; All rights reserved</footer>
+<script>var c=0,S=document.querySelectorAll('.sl'),D=document.querySelectorAll('.dot');
+function gT(n){if(!S.length)return;S[c].classList.remove('on');if(D[c])D[c].classList.remove('on');c=(n+S.length)%S.length;S[c].classList.add('on');if(D[c])D[c].classList.add('on')}
+if(S.length>1)setInterval(function(){gT(c+1)},5500);<\/script>
+</body></html>`;
+}
+</script>
+</body>
+</html>
